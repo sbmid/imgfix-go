@@ -88,12 +88,12 @@ Requests include `sig`, `sigTime`, and `sigVersion=1.2`. All 108 `client_id -> s
 | `GET` | `/api/openapi.json` | OpenAPI 3.1.0 specification |
 | `GET` | `/api/health` | Service health check and endpoint list |
 | `POST` | `/api/upload` | Upload image (`multipart/form-data` `file` or JSON `{"url"}`) to Meitu storage |
-| `POST` | `/api/zawa/enhance` | X-Design enhance (`gear`: `hd` \| `ultra` \| `portrait` \| `uhd`, optional `width`/`height`/`png`) |
-| `POST` | `/api/zawa/resize` | X-Design lossless resize / super-resolution (`url`, `width`, `height`) |
-| `POST` | `/api/zawa/remove-text` | X-Design automatic text or watermark removal (`target`: `text` \| `watermark`) |
-| `POST` | `/api/zawa/remove-logo` | X-Design logo detection and removal (`inpaint`: `true` \| `false`) |
-| `POST` | `/api/zawa/cutout` | X-Design immediate background removal (returns RGBA PNG URL) |
-| `GET` | `/api/zawa/status?id=<msg_id>` | Poll X-Design task status |
+| `POST` | `/api/xdesign/enhance` | X-Design enhance (`gear`: `hd` \| `ultra` \| `portrait` \| `uhd`, optional `width`/`height`/`png`) |
+| `POST` | `/api/xdesign/resize` | X-Design lossless resize / super-resolution (`url`, `width`, `height`) |
+| `POST` | `/api/xdesign/remove-text` | X-Design automatic text or watermark removal (`target`: `text` \| `watermark`) |
+| `POST` | `/api/xdesign/remove-logo` | X-Design logo detection and removal (`inpaint`: `true` \| `false`) |
+| `POST` | `/api/xdesign/cutout` | X-Design immediate background removal (returns RGBA PNG URL) |
+| `GET` | `/api/xdesign/status?id=<msg_id>` | Poll X-Design task status |
 | `POST` | `/api/wink/hd` | Wink photo AI repair (`level`: `1` \| `2` \| `3` or `ops`: `["quality:1","denoise:2"]`) |
 | `GET` | `/api/wink/status?id=<msg_id>` | Poll Wink task status |
 
@@ -103,18 +103,18 @@ Requests include `sig`, `sigTime`, and `sigVersion=1.2`. All 108 `client_id -> s
 
 ```bash
 # 1. Submit an X-Design UHD enhancement job
-curl -X POST https://<your-app>.vercel.app/api/zawa/enhance \
+curl -X POST https://<your-app>.vercel.app/api/xdesign/enhance \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/photo.jpg", "gear": "uhd", "width": 720, "height": 720}'
 
 # Response:
-# { "ok": true, "provider": "zawa", "status": "processing", "msg_id": "abc123..." }
+# { "ok": true, "provider": "xdesign", "status": "processing", "msg_id": "abc123..." }
 
 # 2. Poll until status is "done"
-curl "https://<your-app>.vercel.app/api/zawa/status?id=abc123..."
+curl "https://<your-app>.vercel.app/api/xdesign/status?id=abc123..."
 
 # Response:
-# { "ok": true, "provider": "zawa", "status": "done", "url": "https://..." }
+# { "ok": true, "provider": "xdesign", "status": "done", "url": "https://..." }
 ```
 
 ## Testing

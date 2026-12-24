@@ -33,13 +33,13 @@ func buildMux() *http.ServeMux {
 	m.HandleFunc("GET /api/openapi.json", handleOpenAPI)
 	m.HandleFunc("POST /api/upload", handleUpload)
 
-	// Zawa (api.posters.meitu.com)
-	m.HandleFunc("POST /api/zawa/enhance", handleZawaEnhance)
-	m.HandleFunc("POST /api/zawa/resize", handleZawaResize)
-	m.HandleFunc("POST /api/zawa/remove-text", handleZawaRemoveText)
-	m.HandleFunc("POST /api/zawa/remove-logo", handleZawaRemoveLogo)
-	m.HandleFunc("POST /api/zawa/cutout", handleZawaCutout)
-	m.HandleFunc("GET /api/zawa/status", handleZawaStatus)
+	// X-Design (api.posters.meitu.com)
+	m.HandleFunc("POST /api/xdesign/enhance", handleZawaEnhance)
+	m.HandleFunc("POST /api/xdesign/resize", handleZawaResize)
+	m.HandleFunc("POST /api/xdesign/remove-text", handleZawaRemoveText)
+	m.HandleFunc("POST /api/xdesign/remove-logo", handleZawaRemoveLogo)
+	m.HandleFunc("POST /api/xdesign/cutout", handleZawaCutout)
+	m.HandleFunc("GET /api/xdesign/status", handleZawaStatus)
 
 	// Wink Photo (vesdk.meitu.com, type=23)
 	m.HandleFunc("POST /api/wink/hd", handleWinkHD)
@@ -88,12 +88,12 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 			"GET  /api/docs",
 			"GET  /api/openapi.json",
 			"POST /api/upload",
-			"POST /api/zawa/enhance",
-			"POST /api/zawa/resize",
-			"POST /api/zawa/remove-text",
-			"POST /api/zawa/remove-logo",
-			"POST /api/zawa/cutout",
-			"GET  /api/zawa/status?id=<msg_id>",
+			"POST /api/xdesign/enhance",
+			"POST /api/xdesign/resize",
+			"POST /api/xdesign/remove-text",
+			"POST /api/xdesign/remove-logo",
+			"POST /api/xdesign/cutout",
+			"GET  /api/xdesign/status?id=<msg_id>",
 			"POST /api/wink/hd",
 			"GET  /api/wink/status?id=<msg_id>",
 		},
@@ -118,7 +118,7 @@ const openAPISpec = `{
   "info": {
     "title": "api-hd",
     "version": "1.0.0",
-    "description": "Image-only HD enhancement, resize, cutout, text/logo removal (Zawa) and Wink photo AI repair API on Vercel (Go)."
+    "description": "Image-only HD enhancement, resize, cutout, text/logo removal (X-Design) and Wink photo AI repair API on Vercel (Go)."
   },
   "paths": {
     "/api/health": {
@@ -141,9 +141,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Uploaded URL" } }
       }
     },
-    "/api/zawa/enhance": {
+    "/api/xdesign/enhance": {
       "post": {
-        "summary": "Enhance image (Zawa)",
+        "summary": "Enhance image (X-Design)",
         "requestBody": {
           "required": true,
           "content": {
@@ -165,9 +165,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Task submitted (msg_id)" } }
       }
     },
-    "/api/zawa/resize": {
+    "/api/xdesign/resize": {
       "post": {
-        "summary": "Lossless resize / super-resolution (Zawa)",
+        "summary": "Lossless resize / super-resolution (X-Design)",
         "requestBody": {
           "required": true,
           "content": {
@@ -189,9 +189,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Task submitted (msg_id)" } }
       }
     },
-    "/api/zawa/remove-text": {
+    "/api/xdesign/remove-text": {
       "post": {
-        "summary": "Remove text or watermark (Zawa)",
+        "summary": "Remove text or watermark (X-Design)",
         "requestBody": {
           "required": true,
           "content": {
@@ -210,9 +210,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Task submitted (msg_id)" } }
       }
     },
-    "/api/zawa/remove-logo": {
+    "/api/xdesign/remove-logo": {
       "post": {
-        "summary": "Remove logo (Zawa)",
+        "summary": "Remove logo (X-Design)",
         "requestBody": {
           "required": true,
           "content": {
@@ -231,9 +231,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Task submitted (msg_id)" } }
       }
     },
-    "/api/zawa/cutout": {
+    "/api/xdesign/cutout": {
       "post": {
-        "summary": "Remove background immediately (Zawa)",
+        "summary": "Remove background immediately (X-Design)",
         "requestBody": {
           "required": true,
           "content": {
@@ -252,9 +252,9 @@ const openAPISpec = `{
         "responses": { "200": { "description": "Immediate RGBA PNG result URL" } }
       }
     },
-    "/api/zawa/status": {
+    "/api/xdesign/status": {
       "get": {
-        "summary": "Poll Zawa task status",
+        "summary": "Poll X-Design task status",
         "parameters": [{ "name": "id", "in": "query", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Task status and result URL when done" } }
       }
@@ -364,7 +364,7 @@ func replyZawaTask(w http.ResponseWriter, where string, status int, raw []byte, 
 	}
 	if data, ok := body["data"].(map[string]any); ok {
 		if msgID, ok := data["msg_id"].(string); ok && msgID != "" {
-			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "provider": "zawa", "status": "processing", "msg_id": msgID})
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "provider": "xdesign", "status": "processing", "msg_id": msgID})
 			return
 		}
 	}
@@ -485,7 +485,7 @@ func handleZawaCutout(w http.ResponseWriter, r *http.Request) {
 			if item, ok := list[0].(map[string]any); ok {
 				writeJSON(w, http.StatusOK, map[string]any{
 					"ok":       true,
-					"provider": "zawa",
+					"provider": "xdesign",
 					"status":   "done",
 					"url":      item["media_data"],
 					"profiles": item["media_profiles"],
@@ -526,7 +526,7 @@ func handleZawaStatus(w http.ResponseWriter, r *http.Request) {
 	if d.ErrorCode == 0 && len(d.MediaInfoList) > 0 {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":       true,
-			"provider": "zawa",
+			"provider": "xdesign",
 			"status":   "done",
 			"msg_id":   msgID,
 			"url":      d.MediaInfoList[0].MediaData,
@@ -535,10 +535,10 @@ func handleZawaStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if d.ErrorCode == 0 || d.ErrorCode == 29901 || d.ErrorCode == 29902 {
-		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "provider": "zawa", "status": "processing", "msg_id": msgID, "code": d.ErrorCode})
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "provider": "xdesign", "status": "processing", "msg_id": msgID, "code": d.ErrorCode})
 		return
 	}
-	writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "provider": "zawa", "status": "failed", "msg_id": msgID, "code": d.ErrorCode, "error": d.ErrorMsg})
+	writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "provider": "xdesign", "status": "failed", "msg_id": msgID, "code": d.ErrorCode, "error": d.ErrorMsg})
 }
 
 // --- Wink Photo helpers & handlers ---
