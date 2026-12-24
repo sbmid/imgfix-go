@@ -26,6 +26,8 @@ var (
 
 func buildMux() *http.ServeMux {
 	m := http.NewServeMux()
+	m.HandleFunc("GET /", handleDocs)
+	m.HandleFunc("GET /api/index.go", handleDocs)
 	m.HandleFunc("GET /api/health", handleHealth)
 	m.HandleFunc("GET /api/docs", handleDocs)
 	m.HandleFunc("GET /api/openapi.json", handleOpenAPI)
