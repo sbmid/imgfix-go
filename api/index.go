@@ -82,8 +82,8 @@ func decodeJSON(r *http.Request, dst any) error {
 func handleHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":      true,
-		"service": "api-hd (Go, image-only)",
-		"docs":    "/api/docs",
+		"service": "imgfix-go (Go, image-only)",
+		"docs":    "/",
 		"endpoints": []string{
 			"GET  /api/docs",
 			"GET  /api/openapi.json",
@@ -126,16 +126,22 @@ const scalarHTML = `<!doctype html>
 const openAPISpec = `{
   "openapi": "3.1.0",
   "info": {
-    "title": "api-hd",
+    "title": "imgfix-go",
     "version": "1.0.0",
     "description": "Image-only HD enhancement, resize, cutout, text/logo removal (X-Design) and Wink photo AI repair API on Vercel (Go)."
   },
+  "tags": [
+    { "name": "System", "description": "Health check and media upload" },
+    { "name": "X-Design", "description": "X-Design (api.posters.meitu.com) image features" },
+    { "name": "Wink", "description": "Wink (vesdk.meitu.com) photo AI repair" }
+  ],
   "paths": {
     "/api/health": {
-      "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } }
+      "get": { "tags": ["System"], "summary": "Health check", "responses": { "200": { "description": "OK" } } }
     },
     "/api/upload": {
       "post": {
+        "tags": ["System"],
         "summary": "Upload image to Meitu storage",
         "requestBody": {
           "required": true,
@@ -153,6 +159,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/enhance": {
       "post": {
+        "tags": ["X-Design"],
         "summary": "Enhance image (X-Design)",
         "requestBody": {
           "required": true,
@@ -177,6 +184,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/resize": {
       "post": {
+        "tags": ["X-Design"],
         "summary": "Lossless resize / super-resolution (X-Design)",
         "requestBody": {
           "required": true,
@@ -201,6 +209,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/remove-text": {
       "post": {
+        "tags": ["X-Design"],
         "summary": "Remove text or watermark (X-Design)",
         "requestBody": {
           "required": true,
@@ -222,6 +231,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/remove-logo": {
       "post": {
+        "tags": ["X-Design"],
         "summary": "Remove logo (X-Design)",
         "requestBody": {
           "required": true,
@@ -243,6 +253,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/cutout": {
       "post": {
+        "tags": ["X-Design"],
         "summary": "Remove background immediately (X-Design)",
         "requestBody": {
           "required": true,
@@ -264,6 +275,7 @@ const openAPISpec = `{
     },
     "/api/xdesign/status": {
       "get": {
+        "tags": ["X-Design"],
         "summary": "Poll X-Design task status",
         "parameters": [{ "name": "id", "in": "query", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Task status and result URL when done" } }
@@ -271,6 +283,7 @@ const openAPISpec = `{
     },
     "/api/wink/hd": {
       "post": {
+        "tags": ["Wink"],
         "summary": "Enhance photo (Wink type=23)",
         "requestBody": {
           "required": true,
@@ -294,6 +307,7 @@ const openAPISpec = `{
     },
     "/api/wink/status": {
       "get": {
+        "tags": ["Wink"],
         "summary": "Poll Wink task status",
         "parameters": [{ "name": "id", "in": "query", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Task status and result URL when done" } }
