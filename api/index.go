@@ -103,13 +103,23 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 const scalarHTML = `<!doctype html>
 <html>
 <head>
-  <title>api-hd Docs</title>
+  <title>imgfix-go API Docs</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
 </head>
 <body>
-  <script id="api-reference" data-url="/api/openapi.json"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({
+        url: '/api/openapi.json',
+        dom_id: '#swagger-ui',
+        tryItOutEnabled: true
+      });
+    };
+  </script>
 </body>
 </html>`
 
