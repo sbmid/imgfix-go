@@ -142,11 +142,16 @@ vercel --prod
 
 This project is provided for research and interoperability purposes only. It interacts with third-party production services without an account — use it responsibly and respect the respective providers' terms of service.
 
-## Credits
+## Credits & Attribution
 
-Protocol research based on:
-- [ValdazGT/wink-hd](https://github.com/ValdazGT/wink-hd)
-- [ValdazGT/zawa-hd](https://github.com/ValdazGT/zawa-hd)
+`imgfix-go` is a Go port and serverless wrapper built upon the original reverse-engineering research and open-source protocol implementations by **Nixel ([ValdazGT](https://github.com/ValdazGT))**:
+
+| Project | Role | License |
+|---|---|---|
+| [ValdazGT/wink-hd](https://github.com/ValdazGT/wink-hd) | `vesdk.meitu.com` protocol, `libnativeff.so` request signer, secret table, and upload flow | MIT |
+| [ValdazGT/zawa-hd](https://github.com/ValdazGT/zawa-hd) | `api.posters.meitu.com` (X-Design / Zawa) cloud image endpoints and task schemas | MIT |
+
+> All protocol research credits belong to the original author. This repository only reimplements the image-only paths in Go (stdlib) for deployment on Vercel with interactive OpenAPI / Swagger UI documentation.
 
 ## License
 
